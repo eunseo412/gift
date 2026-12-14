@@ -25,7 +25,21 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-## Development
+## Vercel backend connection
+
+The deployment uses the existing Supabase project `ullrbhaflaonvpoadouq`.
+`vercel.json` contains only its public URL and publishable key, with browser
+values supplied at build time and server values at runtime. Private credentials
+must stay in deployment secrets.
+
+Lovable managed login is redirected from `/~oauth/initiate` to the existing
+project's OAuth broker. Add `https://papuri-gift.vercel.app` as an allowed
+authentication redirect URL in the Lovable project before using sign-in.
+Email/password authentication is currently disabled on this backend, so the
+Vercel build hides that form. If email authentication is enabled later, update
+`VITE_SUPABASE_EMAIL_AUTH_ENABLED` in the deployment configuration.
+
+## Local development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
