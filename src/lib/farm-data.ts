@@ -3,10 +3,16 @@ import { supabase } from "@/integrations/supabase/client";
 import type { ActivityKind, Counts } from "./badges";
 import { getSensors } from "./sensors.functions";
 import { addGuestActivity } from "./guest-store";
+import { isSupabaseConfigured } from "./auth-config";
+
+export async function getCurrentUser() {
+  if (!isSupabaseConfigured()) return null;
+  return (await supabase.auth.getUser()).data.user ?? null;
+}
 
 export const sessionQuery = queryOptions({
   queryKey: ["session"],
-  queryFn: async () => (await supabase.auth.getUser()).data.user ?? null,
+  queryFn: getCurrentUser,
 });
 
 export function useMe() {
@@ -87,12 +93,12 @@ export function useLogActivity() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ kind, label }: { kind: ActivityKind; label: string }) => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) {
+      const user = await getCurrentUser();
+      if (!user) {
         addGuestActivity(kind, label);
         return;
       }
-      const { error } = await supabase.from("activities").insert({ user_id: u.user.id, kind, label });
+      const { error } = await supabase.from("activities").insert({ user_id: user.id, kind, label });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["activities"] }),

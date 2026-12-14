@@ -1,11 +1,12 @@
 import { PixelIcon } from "@/components/farm/PixelIcon";
 import { useState, type FormEvent } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 import { Panel } from "@/components/farm/pixel";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured } from "@/lib/auth-config";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -30,6 +31,19 @@ function AuthPage() {
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <div className="space-y-5 px-4 pt-8">
+        <h1 className="text-2xl font-bold">로그인 준비 중</h1>
+        <Panel className="space-y-3">
+          <p className="text-sm font-bold">지금은 게스트로 농장을 둘러보고 돌볼 수 있어요.</p>
+          <p className="text-sm text-muted-foreground">로그인과 계정별 기록 저장은 준비 중이에요. 게스트 활동은 새로고침하면 사라져요.</p>
+          <Link to="/" className={btn}>내 농장으로 가기</Link>
+        </Panel>
+      </div>
+    );
+  }
 
   const oauth = async (p: "google" | "lovable") => {
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
