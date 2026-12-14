@@ -10,14 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryRouteImport } from './routes/delivery'
+import { Route as DiaryRouteImport } from './routes/diary'
+import { Route as ManualRouteImport } from './routes/manual'
 import { Route as MarketRouteImport } from './routes/market'
-import { Route as RewardsRouteImport } from './routes/rewards'
-import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as AuthenticatedFriendsRouteImport } from './routes/_authenticated/friends'
+import { Route as AuthenticatedFriendsUserIdRouteImport } from './routes/_authenticated/friends_.$userId'
+import { Route as ApiFarmPhotoIdRouteImport } from './routes/api/farm-photo/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeliveryRoute = DeliveryRouteImport.update({
@@ -25,58 +39,119 @@ const DeliveryRoute = DeliveryRouteImport.update({
   path: '/delivery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiaryRoute = DiaryRouteImport.update({
+  id: '/diary',
+  path: '/diary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualRoute = ManualRouteImport.update({
+  id: '/manual',
+  path: '/manual',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RewardsRoute = RewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedFriendsRoute = AuthenticatedFriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const TimelineRoute = TimelineRouteImport.update({
-  id: '/timeline',
-  path: '/timeline',
+const AuthenticatedFriendsUserIdRoute =
+  AuthenticatedFriendsUserIdRouteImport.update({
+    id: '/friends_/$userId',
+    path: '/friends/$userId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiFarmPhotoIdRoute = ApiFarmPhotoIdRouteImport.update({
+  id: '/api/farm-photo/$id',
+  path: '/api/farm-photo/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/delivery': typeof DeliveryRoute
+  '/diary': typeof DiaryRoute
+  '/manual': typeof ManualRoute
   '/market': typeof MarketRoute
-  '/rewards': typeof RewardsRoute
-  '/timeline': typeof TimelineRoute
+  '/friends': typeof AuthenticatedFriendsRoute
+  '/friends/$userId': typeof AuthenticatedFriendsUserIdRoute
+  '/api/farm-photo/$id': typeof ApiFarmPhotoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/delivery': typeof DeliveryRoute
+  '/diary': typeof DiaryRoute
+  '/manual': typeof ManualRoute
   '/market': typeof MarketRoute
-  '/rewards': typeof RewardsRoute
-  '/timeline': typeof TimelineRoute
+  '/friends': typeof AuthenticatedFriendsRoute
+  '/friends/$userId': typeof AuthenticatedFriendsUserIdRoute
+  '/api/farm-photo/$id': typeof ApiFarmPhotoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/delivery': typeof DeliveryRoute
+  '/diary': typeof DiaryRoute
+  '/manual': typeof ManualRoute
   '/market': typeof MarketRoute
-  '/rewards': typeof RewardsRoute
-  '/timeline': typeof TimelineRoute
+  '/_authenticated/friends': typeof AuthenticatedFriendsRoute
+  '/_authenticated/friends_/$userId': typeof AuthenticatedFriendsUserIdRoute
+  '/api/farm-photo/$id': typeof ApiFarmPhotoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/delivery' | '/market' | '/rewards' | '/timeline'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/delivery'
+    | '/diary'
+    | '/manual'
+    | '/market'
+    | '/friends'
+    | '/friends/$userId'
+    | '/api/farm-photo/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/delivery' | '/market' | '/rewards' | '/timeline'
-  id: '__root__' | '/' | '/delivery' | '/market' | '/rewards' | '/timeline'
+  to:
+    | '/'
+    | '/auth'
+    | '/delivery'
+    | '/diary'
+    | '/manual'
+    | '/market'
+    | '/friends'
+    | '/friends/$userId'
+    | '/api/farm-photo/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/delivery'
+    | '/diary'
+    | '/manual'
+    | '/market'
+    | '/_authenticated/friends'
+    | '/_authenticated/friends_/$userId'
+    | '/api/farm-photo/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   DeliveryRoute: typeof DeliveryRoute
+  DiaryRoute: typeof DiaryRoute
+  ManualRoute: typeof ManualRoute
   MarketRoute: typeof MarketRoute
-  RewardsRoute: typeof RewardsRoute
-  TimelineRoute: typeof TimelineRoute
+  ApiFarmPhotoIdRoute: typeof ApiFarmPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -88,11 +163,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/delivery': {
       id: '/delivery'
       path: '/delivery'
       fullPath: '/delivery'
       preLoaderRoute: typeof DeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diary': {
+      id: '/diary'
+      path: '/diary'
+      fullPath: '/diary'
+      preLoaderRoute: typeof DiaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manual': {
+      id: '/manual'
+      path: '/manual'
+      fullPath: '/manual'
+      preLoaderRoute: typeof ManualRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market': {
@@ -102,29 +205,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/rewards': {
-      id: '/rewards'
-      path: '/rewards'
-      fullPath: '/rewards'
-      preLoaderRoute: typeof RewardsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/friends': {
+      id: '/_authenticated/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof AuthenticatedFriendsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/timeline': {
-      id: '/timeline'
-      path: '/timeline'
-      fullPath: '/timeline'
-      preLoaderRoute: typeof TimelineRouteImport
+    '/_authenticated/friends_/$userId': {
+      id: '/_authenticated/friends_/$userId'
+      path: '/friends/$userId'
+      fullPath: '/friends/$userId'
+      preLoaderRoute: typeof AuthenticatedFriendsUserIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/farm-photo/$id': {
+      id: '/api/farm-photo/$id'
+      path: '/api/farm-photo/$id'
+      fullPath: '/api/farm-photo/$id'
+      preLoaderRoute: typeof ApiFarmPhotoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedFriendsRoute: typeof AuthenticatedFriendsRoute
+  AuthenticatedFriendsUserIdRoute: typeof AuthenticatedFriendsUserIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedFriendsRoute: AuthenticatedFriendsRoute,
+  AuthenticatedFriendsUserIdRoute: AuthenticatedFriendsUserIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   DeliveryRoute: DeliveryRoute,
+  DiaryRoute: DiaryRoute,
+  ManualRoute: ManualRoute,
   MarketRoute: MarketRoute,
-  RewardsRoute: RewardsRoute,
-  TimelineRoute: TimelineRoute,
+  ApiFarmPhotoIdRoute: ApiFarmPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
