@@ -8,6 +8,41 @@
       "when": 1797236644232,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797349837453,
+      "tag": "0001_restrict_profile_reads_to_owner_and_friends",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797353196046,
+      "tag": "0002_profile_avatar",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797353686591,
+      "tag": "0003_worm_gifts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797353773395,
+      "tag": "0004_worm_gifts_unlimited",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797353805334,
+      "tag": "0005_worm_gifts_from_user_idx",
+      "breakpoints": true
     }
   ]
 }
