@@ -35,9 +35,9 @@ must stay in deployment secrets.
 Lovable managed login is redirected from `/~oauth/initiate` to the existing
 project's OAuth broker. Add `https://papuri-gift.vercel.app` as an allowed
 authentication redirect URL in the Lovable project before using sign-in.
-Email/password authentication is currently disabled on this backend, so the
-Vercel build hides that form. If email authentication is enabled later, update
-`VITE_SUPABASE_EMAIL_AUTH_ENABLED` in the deployment configuration.
+Email/password authentication is enabled on this backend, so the Vercel build
+shows that form. Set `VITE_SUPABASE_EMAIL_AUTH_ENABLED` to `false` in the
+deployment configuration to hide it again.
 
 ## Local development
 
