@@ -1,0 +1,1 @@
+CREATE INDEX worm_gifts_from_user_idx ON public.worm_gifts (from_user);

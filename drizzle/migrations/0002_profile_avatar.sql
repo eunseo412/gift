@@ -1,0 +1,12 @@
+ALTER TABLE public.profiles ADD COLUMN avatar text;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_avatar_len CHECK (avatar IS NULL OR char_length(avatar) <= 200);
+
+CREATE POLICY "own avatar read" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "own avatar insert" ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "own avatar update" ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text)
+  WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "own avatar delete" ON storage.objects FOR DELETE TO authenticated
+  USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
