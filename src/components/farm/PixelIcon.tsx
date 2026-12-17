@@ -65,6 +65,7 @@ const SPRITES = {
   signal: ["K.......K.", ".K..K..K..", "..K.K.K...", "....K.....", "...KmK....", "...KmK....", "..KmmmK...", "..KmmmK...", ".KKKKKKK..", ".........."],
   star: ["....K.....", "...KMK....", "KKKKMKKKK.", ".KMMMMMK..", "..KMMMK...", ".KMMKMMK..", ".KK...KK..", "..........", "..........", ".........."],
   tree: ["....K.....", "...KGK....", "..KGGGK...", "...KGK....", "..KGGGK...", ".KGGGGGK..", "KKKKOKKKK.", "....O.....", "...KOK....", ".........."],
+  worm: ["..........", "......KKK.", ".....KPPPK", ".KK..KPKPK", "KPPK.KPPK.", "KPPPKPPK..", ".KPPPPK...", "..KKKK....", "..........", ".........."],
   oldleaf: ["....KK.KK...", "...KYYKYYK..", "..KYYYoYYYK.", ".KYYoYoYoYYK", "KYYYYooYYYK.", "KYoYoYoYoYYK", ".KYYYooYYYK.", "..KYoYoYoK..", "...KYYoYK...", "....KKoK....", "......oK....", ".......o...."],
   sucker: ["..KK..KK..", ".KGGKKGGK.", ".KGgGGgGK.", "..KGggGK..", "...KGgK...", "....KgK...", "....KgK...", "....KgK...", "....KgK...", "....KK...."],
   tip: ["....KK....", "...KGGK...", "..KGGGGK..", ".KGKGGKGK.", "..K.KgK.K.", "....KgK...", "....KgK...", "....KgK...", "..........", ".........."],

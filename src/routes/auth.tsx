@@ -1,6 +1,7 @@
 import { PixelIcon } from "@/components/farm/PixelIcon";
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 import { Panel } from "@/components/farm/pixel";
@@ -29,9 +30,11 @@ function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const emailEnabled = import.meta.env["VITE_SUPABASE_EMAIL_AUTH_ENABLED"] !== "false";
 
   if (!isSupabaseConfigured()) {
@@ -55,7 +58,10 @@ function AuthPage() {
     try {
       const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
       if (r.error) toast.error("로그인에 실패했어요");
-      else if (!r.redirected) navigate({ to: "/diary" });
+      else if (!r.redirected) {
+        await qc.invalidateQueries({ queryKey: ["session"] });
+        navigate({ to: "/diary" });
+      }
     } catch {
       toast.error("로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
     }
@@ -63,6 +69,10 @@ function AuthPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (mode === "up" && password !== confirm) {
+      toast.error("비밀번호가 서로 달라요. 다시 확인해 주세요.");
+      return;
+    }
     setBusy(true);
     const { error } =
       mode === "in"
@@ -78,7 +88,10 @@ function AuthPage() {
       return;
     }
     if (mode === "up") toast.success("확인 메일을 보냈어요. 메일의 링크를 눌러주세요!");
-    else navigate({ to: "/diary" });
+    else {
+      await qc.invalidateQueries({ queryKey: ["session"] });
+      navigate({ to: "/diary" });
+    }
   };
 
   return (
@@ -118,47 +131,23 @@ function AuthPage() {
             <p className="text-center text-xs font-bold text-muted-foreground">또는 이메일로</p>
             <form onSubmit={submit} className="space-y-2">
               {mode === "up" && (
-                <input
-                  aria-label="닉네임"
-                  required
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  placeholder="닉네임"
-                  className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden"
-                />
+                <input aria-label="닉네임" required value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden" />
               )}
-              <input
-                aria-label="이메일"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="이메일"
-                className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden"
-              />
-              <input
-                aria-label="비밀번호"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호 (6자 이상)"
-                className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden"
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="pixel-border-sm pixel-press w-full bg-primary py-2.5 font-bold text-primary-foreground disabled:opacity-50"
-              >
+              <input aria-label="이메일" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="이메일" className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden" />
+              <input aria-label="비밀번호" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호 (6자 이상)" className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden" />
+              {mode === "up" && (
+                <>
+                  <input aria-label="비밀번호 확인" type="password" required minLength={6} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="비밀번호 확인" className="w-full border-2 border-foreground bg-background p-2 font-bold outline-hidden" />
+                  {confirm !== "" && password !== confirm && (
+                    <p role="alert" className="text-xs font-bold text-destructive">비밀번호가 서로 달라요.</p>
+                  )}
+                </>
+              )}
+              <button type="submit" disabled={busy} className="pixel-border-sm pixel-press w-full bg-primary py-2.5 font-bold text-primary-foreground disabled:opacity-50">
                 {mode === "in" ? "로그인" : "가입하기"}
               </button>
             </form>
-            <button
-              type="button"
-              onClick={() => setMode(mode === "in" ? "up" : "in")}
-              className="w-full text-xs font-bold underline"
-            >
+            <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="w-full text-xs font-bold underline">
               {mode === "in" ? "처음이신가요? 회원가입" : "이미 계정이 있어요. 로그인"}
             </button>
           </>

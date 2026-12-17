@@ -11,7 +11,7 @@
     "env": {
       "VITE_SUPABASE_URL": "https://c--f0ad3708-1437-403e-832b-6133dd8b0818-prod.lovable.cloud",
       "VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yfJsORg1ARWkOI46iH2ZXQ_HpXL2K9s",
-      "VITE_SUPABASE_EMAIL_AUTH_ENABLED": "false",
+      "VITE_SUPABASE_EMAIL_AUTH_ENABLED": "true",
       "SUPABASE_URL": "https://c--f0ad3708-1437-403e-832b-6133dd8b0818-prod.lovable.cloud",
       "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yfJsORg1ARWkOI46iH2ZXQ_HpXL2K9s"
     }

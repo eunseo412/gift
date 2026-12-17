@@ -116,6 +116,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar: string | null
           created_at: string
           friend_code: string
           id: string
@@ -123,12 +124,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar?: string | null
           created_at?: string
           friend_code?: string
           id: string
           nickname?: string
         }
         Update: {
+          avatar?: string | null
           created_at?: string
           friend_code?: string
           id?: string
@@ -136,12 +139,54 @@ export type Database = {
         }
         Relationships: []
       }
+      worm_gifts: {
+        Row: {
+          created_at: string
+          from_user: string
+          gift_day: string
+          id: string
+          to_user: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_user: string
+          gift_day: string
+          id?: string
+          to_user: string
+        }
+        Update: {
+          created_at?: string
+          from_user?: string
+          gift_day?: string
+          id?: string
+          to_user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worm_gifts_from_user_fkey"
+            columns: ["from_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worm_gifts_to_user_fkey"
+            columns: ["to_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       add_friend: { Args: { code: string }; Returns: string }
+      gift_worm: { Args: { friend: string }; Returns: boolean }
+      worm_count: { Args: { farmer: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

@@ -1,5 +1,5 @@
 import { PixelIcon, diaryIcon, type IconName } from "./PixelIcon";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getFarmPhotos } from "@/lib/drive.functions";
@@ -8,6 +8,7 @@ import { computeBadges, computeChallenges } from "@/lib/badges";
 import { countsFrom, fmtTime, useActivities, useDiary, useFriends } from "@/lib/farm-data";
 import { useGuestActivities } from "@/lib/guest-store";
 import { Link } from "@tanstack/react-router";
+import { pageOf } from "@/lib/paging";
 import { cn } from "@/lib/utils";
 import { ActivityList } from "./ActivityList";
 import { SensorPanel } from "./SensorPanel";
@@ -22,11 +23,14 @@ const STICKER_BG: Record<string, string> = {
 };
 const TILT = ["-rotate-6", "rotate-3", "-rotate-2", "rotate-6", "rotate-2", "-rotate-3", "rotate-1", "-rotate-6"];
 
-export function DiaryBook({ userId, readOnly }: { userId: string | undefined; readOnly?: boolean }) {
+/** top renders above everything else in the notebook (the worm panel). */
+export function DiaryBook({ userId, readOnly, top }: { userId: string | undefined; readOnly?: boolean; top?: ReactNode }) {
   const guest = useGuestActivities();
   const { data: saved } = useActivities(userId);
   const acts = userId ? saved : guest;
   const { data: diary } = useDiary(userId);
+  const [page, setPage] = useState(0);
+  const shown = pageOf(diary ?? [], page);
   const { data: friends } = useFriends(readOnly ? undefined : userId);
   const counts = countsFrom(acts, friends?.length ?? 0, diary?.length ?? 0);
   const badges = computeBadges(counts);
@@ -34,6 +38,56 @@ export function DiaryBook({ userId, readOnly }: { userId: string | undefined; re
 
   return (
     <div className="space-y-5">
+      {top}
+
+      <div>
+        <SectionTitle><PixelIcon name="notebook" /> 성장 일기</SectionTitle>
+        {!readOnly && userId && <DiaryForm userId={userId} />}
+        {!readOnly && !userId && (
+          <Link to="/auth" className="pixel-border-sm pixel-press inline-block bg-accent px-3 py-1.5 text-xs font-bold">
+            로그인하면 일기 쓰기·기록 저장·친구 추가를 할 수 있어요 →
+          </Link>
+        )}
+        <div className="notebook pixel-border mt-3 space-y-3 p-4">
+          {!diary || diary.length === 0 ? (
+            <p className="text-sm font-bold text-muted-foreground">아직 쓴 일기가 없어요.</p>
+          ) : (
+            shown.items.map((d) => (
+              <div key={d.id} className="flex gap-3">
+                <PixelIcon name={diaryIcon(d.emoji)} size={28} />
+                <div>
+                  <p className="text-[11px] font-bold text-muted-foreground">{fmtTime(d.created_at)}</p>
+                  <p className="text-sm font-bold">{d.body}</p>
+                </div>
+              </div>
+            ))
+          )}
+          {shown.pages > 1 && (
+            <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-muted pt-3">
+              <button
+                type="button"
+                aria-label="최근 일기 보기"
+                disabled={shown.page === 0}
+                onClick={() => setPage(shown.page - 1)}
+                className="pixel-border-sm pixel-press bg-card px-3 py-1 text-sm font-bold disabled:opacity-40"
+              >
+                ←
+              </button>
+              <span className="text-xs font-bold text-muted-foreground">{shown.page + 1} / {shown.pages}</span>
+              <button
+                type="button"
+                aria-label="이전 일기 보기"
+                disabled={shown.page === shown.pages - 1}
+                onClick={() => setPage(shown.page + 1)}
+                className="pixel-border-sm pixel-press bg-card px-3 py-1 text-sm font-bold disabled:opacity-40"
+              >
+                →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div>
         <SectionTitle><PixelIcon name="camera" /> 스마트팜 사진</SectionTitle>
         <FarmPhotos />
@@ -85,47 +139,26 @@ export function DiaryBook({ userId, readOnly }: { userId: string | undefined; re
         <SectionTitle><PixelIcon name="list" /> 최근 활동</SectionTitle>
         <ActivityList items={acts} />
       </div>
-
-      <div>
-        <SectionTitle><PixelIcon name="notebook" /> 성장 일기</SectionTitle>
-        {!readOnly && userId && <DiaryForm />}
-        {!userId && (
-          <Link to="/auth" className="pixel-border-sm pixel-press inline-block bg-accent px-3 py-1.5 text-xs font-bold">
-            로그인하면 일기 쓰기·기록 저장·친구 추가를 할 수 있어요 →
-          </Link>
-        )}
-        <div className="notebook pixel-border mt-3 space-y-3 p-4">
-          {!diary || diary.length === 0 ? (
-            <p className="text-sm font-bold text-muted-foreground">아직 쓴 일기가 없어요.</p>
-          ) : (
-            diary.map((d) => (
-              <div key={d.id} className="flex gap-3">
-                <PixelIcon name={diaryIcon(d.emoji)} size={28} />
-                <div>
-                  <p className="text-[11px] font-bold text-muted-foreground">{fmtTime(d.created_at)}</p>
-                  <p className="text-sm font-bold">{d.body}</p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
     </div>
   );
 }
 
 const ICONS: IconName[] = ["sprout", "flower", "tomato", "leaf", "sun", "drop"];
 
-function DiaryForm() {
+function DiaryForm({ userId }: { userId: string }) {
   const [body, setBody] = useState("");
   const [emoji, setEmoji] = useState<IconName>("sprout");
   const qc = useQueryClient();
   const save = useMutation({
     mutationFn: async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("로그인이 필요해요");
-      const { error } = await supabase.from("diary_entries").insert({ user_id: u.user.id, emoji, body: body.trim() });
-      if (error) throw error;
+      const { data: s } = await supabase.auth.getSession();
+      const uid = s.session?.user.id ?? (await supabase.auth.getUser()).data.user?.id ?? userId;
+      if (!uid) throw new Error("로그인이 필요해요");
+      const { error } = await supabase.from("diary_entries").insert({ user_id: uid, emoji, body: body.trim() });
+      if (error) {
+        if (error.code === "42501") throw new Error("로그인 세션이 만료됐어요. 다시 로그인해 주세요");
+        throw error;
+      }
     },
     onSuccess: () => {
       setBody("");
