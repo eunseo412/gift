@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { LevelButton } from "@/components/farm/LevelButton";
 import { PixelIcon } from "@/components/farm/PixelIcon";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -129,10 +130,14 @@ function RootComponent() {
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+        queryClient.setQueryData(["session"], session?.user ?? null);
+        return;
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      queryClient.setQueryData(["session"], session?.user ?? null);
       router.invalidate();
-      queryClient.invalidateQueries({ queryKey: ["session"] });
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
@@ -152,7 +157,7 @@ function RootComponent() {
                 <p className="text-[10px] font-bold tracking-[0.18em] text-muted-foreground">REMOTE SMART FARM</p>
               </div>
             </Link>
-            <span className="pixel-border-sm bg-secondary px-2 py-1 text-xs font-bold"><PixelIcon name="sprout" size={14} className="mr-1 align-[-2px]" />Lv.7</span>
+            <LevelButton icon className="pixel-border-sm bg-secondary px-2 py-1 text-xs" />
           </header>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <main className="flex-1 pb-24">
