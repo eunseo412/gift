@@ -6,8 +6,11 @@ import { addGuestActivity } from "./guest-store";
 import { isSupabaseConfigured } from "./auth-config";
 
 export async function getCurrentUser() {
-  if (!isSupabaseConfigured()) return null;
-  return (await supabase.auth.getUser()).data.user ?? null;
+  if (typeof window === "undefined" || !isSupabaseConfigured()) return null;
+  const { data: s } = await supabase.auth.getSession();
+  if (s.session?.user) return s.session.user;
+  const { data: u } = await supabase.auth.getUser();
+  return u.user ?? null;
 }
 
 export const sessionQuery = queryOptions({
@@ -66,7 +69,7 @@ export function useDiary(userId: string | undefined) {
         .select("*")
         .eq("user_id", userId!)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(500);
       if (error) throw error;
       return data;
     },
@@ -89,16 +92,44 @@ export function useFriends(userId: string | undefined) {
   });
 }
 
+/** Total worms a farm has received (a popularity count); visible to the owner and their friends. */
+export function useWormCount(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["worms", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("worm_count", { farmer: userId! });
+      if (error) throw error;
+      return data ?? 0;
+    },
+  });
+}
+
+export function useGiftWorm(friendId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("gift_worm", { friend: friendId });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["worms", friendId] });
+    },
+  });
+}
+
 export function useLogActivity() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ kind, label }: { kind: ActivityKind; label: string }) => {
       const user = await getCurrentUser();
-      if (!user) {
+      const uid = user?.id;
+      if (!uid) {
         addGuestActivity(kind, label);
         return;
       }
-      const { error } = await supabase.from("activities").insert({ user_id: user.id, kind, label });
+      const { error } = await supabase.from("activities").insert({ user_id: uid, kind, label });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["activities"] }),
